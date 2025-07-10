@@ -1,0 +1,58 @@
+{
+  "name": "restaurante-sabor-tradicion",
+  "version": "2.0.0",
+  "description": "Sistema completo de restaurante con pedidos online y optimizaciones avanzadas",
+  "main": "index.html",
+  "scripts": {
+    "start": "node server.js",
+    "start-php": "php -S localhost:8000",
+    "start-python": "python python_server.py",
+    "dev": "php -S localhost:8000",
+    "format-check": "echo 'Prettier configuration ready. Install Node.js and run: npm install prettier --save-dev'",
+    "validate": "echo 'Validating project structure...' && dir css\\main.css && dir js\\app.js",
+    "test-server": "curl http://localhost:8000 || echo 'Start server first with: npm run start-php'",
+    "optimize": "echo 'Manual optimization: Compress images in assets/images/ and minify CSS/JS for production'",
+    "backup": "echo 'Create backup of database and files before major changes'",
+    "deploy": "echo 'Deploy to production: Upload files and configure server'",
+    "help": "echo 'Available commands: start-php, start-python, dev, validate'"
+  },
+  "keywords": [
+    "restaurant",
+    "food",
+    "delivery",
+    "online-ordering",
+    "php",
+    "javascript",
+    "performance"
+  ],
+  "author": "Tu Nombre",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1",
+    "clean-css-cli": "^5.6.2",
+    "terser": "^5.19.4",
+    "imagemin-cli": "^7.0.0",
+    "eslint": "^8.48.0",
+    "prettier": "^3.0.3",
+    "lighthouse": "^11.0.0",
+    "live-server": "^1.2.2",
+    "http-server": "^14.1.1"
+  },
+  "browserslist": [
+    "> 1%",
+    "last 2 versions",
+    "not dead"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tuusuario/restaurante-sabor-tradicion.git"
+  },
+  "bugs": {
+    "url": "https://github.com/tuusuario/restaurante-sabor-tradicion/issues"
+  },
+  "homepage": "https://github.com/tuusuario/restaurante-sabor-tradicion#readme"
+}

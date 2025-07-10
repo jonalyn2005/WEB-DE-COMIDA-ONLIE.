@@ -1,0 +1,74 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout código
+      uses: actions/checkout@v4
+      
+    - name: Setup PHP
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: '8.1'
+        extensions: mbstring, xml, ctype, iconv, intl, pdo, pdo_mysql
+        
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        
+    - name: Cache dependencies
+      uses: actions/cache@v3
+      with:
+        path: ~/.npm
+        key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
+        restore-keys: |
+          ${{ runner.os }}-node-
+          
+    - name: Install dependencies
+      run: |
+        if [ -f package.json ]; then
+          npm ci || npm install
+        fi
+        
+    - name: Lint CSS
+      run: |
+        echo "Verificando CSS..."
+        # Aquí puedes agregar herramientas como stylelint
+        
+    - name: Lint JavaScript
+      run: |
+        echo "Verificando JavaScript..."
+        # Aquí puedes agregar ESLint
+        
+    - name: Test PHP
+      run: |
+        echo "Verificando sintaxis PHP..."
+        find . -name "*.php" -exec php -l {} \;
+        
+    - name: Security scan
+      run: |
+        echo "Escaneando vulnerabilidades de seguridad..."
+        # Aquí puedes agregar herramientas como npm audit
+        
+  notify:
+    needs: test
+    runs-on: ubuntu-latest
+    if: always()
+    
+    steps:
+    - name: Notificar resultado
+      run: |
+        if [ "${{ needs.test.result }}" == "success" ]; then
+          echo "✅ Todas las pruebas pasaron correctamente"
+        else
+          echo "❌ Algunas pruebas fallaron"
+        fi

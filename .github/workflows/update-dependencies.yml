@@ -1,0 +1,63 @@
+name: Update Dependencies
+
+on:
+  schedule:
+    # Ejecutar todos los lunes a las 9:00 AM UTC
+    - cron: '0 9 * * 1'
+  workflow_dispatch: # Permite ejecutar manualmente
+
+jobs:
+  update-dependencies:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+      with:
+        token: ${{ secrets.GITHUB_TOKEN }}
+        
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        
+    - name: Update npm dependencies
+      run: |
+        if [ -f package.json ]; then
+          npm update
+          npm audit fix --force || true
+        fi
+        
+    - name: Check for security vulnerabilities
+      run: |
+        if [ -f package.json ]; then
+          npm audit --audit-level high
+        fi
+        
+    - name: Update README if needed
+      run: |
+        echo "Última actualización de dependencias: $(date)" >> UPDATE_LOG.md
+        
+    - name: Create Pull Request
+      uses: peter-evans/create-pull-request@v5
+      with:
+        token: ${{ secrets.GITHUB_TOKEN }}
+        commit-message: "chore: actualizar dependencias automáticamente"
+        title: "🔄 Actualización automática de dependencias"
+        body: |
+          Esta PR fue creada automáticamente para actualizar las dependencias del proyecto.
+          
+          ### Cambios incluidos:
+          - ✅ Actualización de dependencias npm
+          - 🔒 Corrección de vulnerabilidades de seguridad
+          - 📝 Actualización de logs
+          
+          ### Verificaciones:
+          - [ ] Probar funcionalidad del menú
+          - [ ] Verificar sistema de pagos
+          - [ ] Comprobar reservas
+          - [ ] Validar responsive design
+          
+          **Nota:** Esta actualización fue generada automáticamente el $(date).
+        branch: auto-update-dependencies
+        delete-branch: true

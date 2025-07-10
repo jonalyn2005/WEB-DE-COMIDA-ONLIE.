@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurante Sabor y Tradición</title>
+    
+    <!-- CSS Optimizado - Un solo archivo -->
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- Critical CSS inline para eliminar FOUC -->
+    <style>
+        /* Critical styles to prevent FOUC */
+        body { visibility: hidden; opacity: 0; transition: opacity 0.3s ease; }
+        .no-fouc { visibility: visible; opacity: 1; }
+        
+        /* Skeleton loading */
+        .loading-skeleton {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+        
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        
+        /* Prevent layout shifts */
+        .navbar { height: 80px; }
+        .hero { min-height: 100vh; }
+        img { max-width: 100%; height: auto; }
+        
+        /* Anti-flicker */
+        * { -webkit-font-smoothing: antialiased; }
+        
+        /* MODAL FIX - CSS Crítico Inline - SOLUCIÓN DEFINITIVA */
+        #auth-modal {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            z-index: 999999 !important;
+            background: rgba(0, 0, 0, 0.85) !important;
+            display: none !important;
+            justify-content: center !important;
+            align-items: center !important;
+            opacity: 0 !important;
+            visibility: hidden !important;
+            transition: all 0.3s ease !important;
+            /* Eliminar cualquier filtro que cause borrosidad */
+            filter: none !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            /* Acelerar compositing */
+            transform: translateZ(0) !important;
+            will-change: opacity, visibility !important;
+        }
+        
+        #auth-modal.active {
+            display: flex !important;
+            opacity: 1 !important;
+            visibility: visible !important;
+        }
+        
+        #auth-modal .modal-content {
+            background: #ffffff !important;
+            padding: 40px !important;
+            border-radius: 16px !important;
+            width: 95% !important;
+            max-width: 480px !important;
+            max-height: 90vh !important;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.4) !important;
+            transform: scale(0.9) translateY(-30px) !important;
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+            /* Eliminar borrosidad */
+            filter: none !important;
+            -webkit-filter: none !important;
+            -webkit-font-smoothing: antialiased !important;
+            -moz-osx-font-smoothing: grayscale !important;
+            text-rendering: optimizeLegibility !important;
+            /* Acelerar renderizado */
+            will-change: transform !important;
+            transform-origin: center center !important;
+            overflow-y: auto !important;
+            position: relative !important;
+        }
+        
+        #auth-modal.active .modal-content {
+            transform: scale(1) translateY(0) !important;
+        }
+        
+        #auth-modal .close {
+            position: absolute !important;
+            top: 20px !important;
+            right: 25px !important;
+            font-size: 28px !important;
+            color: #666 !important;
+            cursor: pointer !important;
+            background: none !important;
+            border: none !important;
+            line-height: 1 !important;
+            z-index: 10 !important;
+            transition: color 0.2s ease !important;
+        }
+        
+        #auth-modal .close:hover {
+            color: #333 !important;
+        }
+        
+        #auth-modal .form-group {
+            margin-bottom: 20px !important;
+        }
+        
+        #auth-modal .form-group label {
+            display: block !important;
+            margin-bottom: 8px !important;
+            color: #333 !important;
+            font-weight: 500 !important;
+            font-size: 14px !important;
+        }
+        
+        #auth-modal input, 
+        #auth-modal textarea {
+            width: 100% !important;
+            padding: 12px 16px !important;
+            border: 2px solid #e1e1e1 !important;
+            border-radius: 8px !important;
+            font-size: 16px !important;
+            font-family: inherit !important;
+            background: #fff !important;
+            color: #333 !important;
+            transition: border-color 0.2s ease !important;
+            box-sizing: border-box !important;
+        }
+        
+        #auth-modal input:focus,
+        #auth-modal textarea:focus {
+            outline: none !important;
+            border-color: #d4af37 !important;
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1) !important;
+        }
+        
+        #auth-modal .submit-btn {
+            width: 100% !important;
+            background: linear-gradient(135deg, #d4af37 0%, #f4d03f 100%) !important;
+            color: white !important;
+            border: none !important;
+            padding: 16px 24px !important;
+            border-radius: 8px !important;
+            font-size: 16px !important;
+            font-weight: 600 !important;
+            cursor: pointer !important;
+            transition: all 0.3s ease !important;
+            text-transform: uppercase !important;
+            letter-spacing: 1px !important;
+        }
+        
+        #auth-modal .submit-btn:hover {
+            transform: translateY(-2px) !important;
+            box-shadow: 0 8px 25px rgba(212, 175, 55, 0.3) !important;
+        }
+        
+        #auth-modal .auth-switch {
+            text-align: center !important;
+            margin-top: 20px !important;
+            color: #666 !important;
+            font-size: 14px !important;
+        }
+        
+        #auth-modal .auth-switch a {
+            color: #d4af37 !important;
+            text-decoration: none !important;
+            font-weight: 600 !important;
+        }
+        
+        #auth-modal .auth-switch a:hover {
+            text-decoration: underline !important;
+        }
+        
+        #auth-modal h2 {
+            text-align: center !important;
+            margin-bottom: 30px !important;
+            color: #333 !important;
+            font-size: 28px !important;
+            font-weight: 700 !important;
+        }
+        
+        /* Prevenir scroll del body cuando el modal está abierto */
+        body.modal-open {
+            overflow: hidden !important;
+            position: fixed !important;
+            width: 100% !important;
+        }
+    </style>
+</head>
+<body class="loading-skeleton">
+    <!-- Header -->
+    <header id="header">
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="nav-logo">
+                    <h2>Sabor & Tradición</h2>
+                </div>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="#home" class="nav-link">Inicio</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#menu" class="nav-link">Menú</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#about" class="nav-link">Nosotros</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#contact" class="nav-link">Contacto</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#reservations" class="nav-link">Reservas</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#delivery" class="nav-link">Delivery</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#my-orders" class="nav-link" id="my-orders-link" style="display:none;">Mis Pedidos</a>
+                    </li>
+                </ul>
+                <div class="auth-buttons">
+                    <button class="btn-login" onclick="showAuthModal('login')">Iniciar Sesión</button>
+                    <button class="btn-register" onclick="showAuthModal('register')">Registrarse</button>
+                    <div class="user-menu" id="user-menu" style="display:none;">
+                        <span class="user-name" id="user-name"></span>
+                        <button class="btn-logout" onclick="logout()">Cerrar Sesión</button>
+                    </div>
+                </div>
+                <div class="nav-toggle" id="mobile-menu">
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="hero-content">
+            <h1>Bienvenidos a Sabor & Tradición</h1>
+            <p>Donde cada plato cuenta una historia de sabor auténtico</p>
+            <button class="cta-button" onclick="scrollToSection('menu')">Ver Menú</button>
+        </div>
+    </section>
+
+    <!-- Menu Section -->
+    <section id="menu" class="menu-section">
+        <div class="container">
+            <h2 class="section-title">Nuestro Menú</h2>
+            <div class="menu-categories">
+                <button class="menu-category active" data-category="all">Todos</button>
+                <button class="menu-category" data-category="entradas">Entradas</button>
+                <button class="menu-category" data-category="principales">Platos Principales</button>
+                <button class="menu-category" data-category="postres">Postres</button>
+                <button class="menu-category" data-category="bebidas">Bebidas</button>
+            </div>
+            <div id="menu-items" class="menu-grid">
+                <!-- Los items del menú se cargarán dinámicamente -->
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="about-section">
+        <div class="container">
+            <div class="about-content">
+                <div class="about-text">
+                    <h2>Nuestra Historia</h2>
+                    <p>Desde 1985, hemos estado sirviendo los sabores más auténticos de nuestra región. Nuestro restaurante es el resultado de tres generaciones de tradición culinaria.</p>
+                    <p>Utilizamos solo los ingredientes más frescos y recetas familiares que han pasado de generación en generación.</p>
+                </div>
+                <div class="about-image">
+                    <img src="assets/images/R.jpg" alt="Interior del restaurante">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Reservations Section -->
+    <section id="reservations" class="reservations-section">
+        <div class="container">
+            <h2 class="section-title">Hacer una Reserva</h2>
+            <form id="reservation-form" class="reservation-form">
+                <div class="form-group">
+                    <label for="name">Nombre Completo:</label>
+                    <input type="text" id="name" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email:</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="phone">Teléfono:</label>
+                    <input type="tel" id="phone" name="phone" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="date">Fecha:</label>
+                        <input type="date" id="date" name="date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="time">Hora:</label>
+                        <input type="time" id="time" name="time" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="guests">Número de Personas:</label>
+                        <select id="guests" name="guests" required>
+                            <option value="">Seleccionar</option>
+                            <option value="1">1 persona</option>
+                            <option value="2">2 personas</option>
+                            <option value="3">3 personas</option>
+                            <option value="4">4 personas</option>
+                            <option value="5">5 personas</option>
+                            <option value="6+">6+ personas</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="message">Comentarios especiales:</label>
+                    <textarea id="message" name="message" rows="4"></textarea>
+                </div>
+                <button type="submit" class="submit-btn">Reservar Mesa</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="contact-section">
+        <div class="container">
+            <h2 class="section-title">Contacto</h2>
+            <div class="contact-content">
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <div>
+                            <h3>Dirección</h3>
+                            <p>Calle Principal 123, Centro, Ciudad</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-phone"></i>
+                        <div>
+                            <h3>Teléfono</h3>
+                            <p>+1 (555) 123-4567</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-envelope"></i>
+                        <div>
+                            <h3>Email</h3>
+                            <p>info@saboryrtradicion.com</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-clock"></i>
+                        <div>
+                            <h3>Horarios</h3>
+                            <p>Lun-Dom: 11:00 AM - 10:00 PM</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Delivery Section -->
+    <section id="delivery" class="delivery-section">
+        <div class="container">
+            <h2 class="section-title">Pedidos a Domicilio</h2>
+            <div class="delivery-info">
+                <div class="delivery-zones">
+                    <h3>Zonas de Entrega</h3>
+                    <ul>
+                        <li>Centro - Gratis</li>
+                        <li>Zona Norte - $5.00</li>
+                        <li>Zona Sur - $5.00</li>
+                        <li>Zona Este - $7.00</li>
+                        <li>Zona Oeste - $7.00</li>
+                    </ul>
+                </div>
+                <div class="delivery-times">
+                    <h3>Tiempos de Entrega</h3>
+                    <p>📍 Entrega promedio: 30-45 minutos</p>
+                    <p>🕐 Horario: 11:00 AM - 9:30 PM</p>
+                    <p>💳 Pago: Efectivo, Tarjeta, Transferencia</p>
+                </div>
+            </div>
+            
+            <div class="order-section" id="order-section">
+                <h3>Realizar Pedido</h3>
+                <p class="auth-required" id="auth-required">
+                    <i class="fas fa-info-circle"></i>
+                    Debes registrarte o iniciar sesión para realizar pedidos a domicilio
+                </p>
+                
+                <div class="cart-container" id="cart-container" style="display:none;">
+                    <div class="cart-header">
+                        <h4>Tu Carrito de Compras</h4>
+                        <button class="btn-clear-cart" onclick="clearCart()">Vaciar Carrito</button>
+                    </div>
+                    <div id="cart-items" class="cart-items">
+                        <!-- Los items del carrito se agregarán aquí -->
+                    </div>
+                    <div class="cart-summary">
+                        <div class="cart-total">
+                            <span>Subtotal: $<span id="cart-subtotal">0.00</span></span>
+                            <span>Delivery: $<span id="delivery-fee">5.00</span></span>
+                            <strong>Total: $<span id="cart-total">5.00</span></strong>
+                        </div>
+                        <button class="btn-checkout" onclick="showCheckoutModal()">Proceder al Pago</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- My Orders Section -->
+    <section id="my-orders" class="my-orders-section" style="display:none;">
+        <div class="container">
+            <h2 class="section-title">Mis Pedidos</h2>
+            <div class="orders-filters">
+                <button class="filter-btn active" data-status="all">Todos</button>
+                <button class="filter-btn" data-status="pending">Pendientes</button>
+                <button class="filter-btn" data-status="preparing">Preparando</button>
+                <button class="filter-btn" data-status="in_transit">En Camino</button>
+                <button class="filter-btn" data-status="delivered">Entregados</button>
+            </div>
+            <div id="orders-list" class="orders-list">
+                <!-- Los pedidos se cargarán aquí -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Auth Modal -->
+    <div id="auth-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeAuthModal()">&times;</span>
+            
+            <!-- Login Form -->
+            <div id="login-form" class="auth-form">
+                <h2>Iniciar Sesión</h2>
+                <form onsubmit="login(event)">
+                    <div class="form-group">
+                        <label for="login-email">Email:</label>
+                        <input type="email" id="login-email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Contraseña:</label>
+                        <input type="password" id="login-password" required>
+                    </div>
+                    <button type="submit" class="submit-btn">Iniciar Sesión</button>
+                </form>
+                <p class="auth-switch">
+                    ¿No tienes cuenta? 
+                    <a href="#" onclick="switchAuthForm('register')">Regístrate aquí</a>
+                </p>
+            </div>
+            
+            <!-- Register Form -->
+            <div id="register-form" class="auth-form" style="display:none;">
+                <h2>Crear Cuenta</h2>
+                <form onsubmit="register(event)">
+                    <div class="form-group">
+                        <label for="register-name">Nombre Completo:</label>
+                        <input type="text" id="register-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-email">Email:</label>
+                        <input type="email" id="register-email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-phone">Teléfono:</label>
+                        <input type="tel" id="register-phone" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-address">Dirección de Entrega:</label>
+                        <textarea id="register-address" required placeholder="Calle, número, colonia, referencias"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-password">Contraseña:</label>
+                        <input type="password" id="register-password" required minlength="6">
+                    </div>
+                    <div class="form-group">
+                        <label for="register-confirm-password">Confirmar Contraseña:</label>
+                        <input type="password" id="register-confirm-password" required minlength="6">
+                    </div>
+                    <button type="submit" class="submit-btn">Crear Cuenta</button>
+                </form>
+                <p class="auth-switch">
+                    ¿Ya tienes cuenta? 
+                    <a href="#" onclick="switchAuthForm('login')">Inicia sesión aquí</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div id="checkout-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeCheckoutModal()">&times;</span>
+            <h2>Confirmar Pedido</h2>
+            
+            <div class="checkout-summary">
+                <h3>Resumen del Pedido</h3>
+                <div id="checkout-items"></div>
+                <div class="checkout-total">
+                    <div class="total-line">
+                        <span>Subtotal:</span>
+                        <span>$<span id="checkout-subtotal">0.00</span></span>
+                    </div>
+                    <div class="total-line">
+                        <span>Delivery:</span>
+                        <span>$<span id="checkout-delivery">5.00</span></span>
+                    </div>
+                    <div class="total-line total-final">
+                        <strong>Total: $<span id="checkout-total">5.00</span></strong>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="delivery-details">
+                <h3>Detalles de Entrega</h3>
+                <div class="form-group">
+                    <label for="delivery-address">Dirección:</label>
+                    <textarea id="delivery-address" readonly></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="delivery-notes">Notas de Entrega:</label>
+                    <textarea id="delivery-notes" placeholder="Referencias adicionales, instrucciones especiales..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="payment-method">Método de Pago:</label>
+                    <select id="payment-method" required>
+                        <option value="">Seleccionar</option>
+                        <option value="cash">Efectivo</option>
+                        <option value="card">Tarjeta de Crédito/Débito</option>
+                        <option value="transfer">Transferencia Bancaria</option>
+                    </select>
+                </div>
+            </div>
+            
+            <button class="btn-place-order" onclick="placeOrder()">Confirmar Pedido</button>
+        </div>
+    </div>
+
+    <!-- Order Tracking Modal -->
+    <div id="tracking-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeTrackingModal()">&times;</span>
+            <h2>Seguimiento de Pedido</h2>
+            
+            <div class="tracking-info">
+                <div class="order-header">
+                    <h3>Pedido #<span id="tracking-order-id"></span></h3>
+                    <span class="order-status" id="tracking-status"></span>
+                </div>
+                
+                <div class="tracking-timeline">
+                    <div class="timeline-item" data-status="confirmed">
+                        <div class="timeline-icon">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <h4>Pedido Confirmado</h4>
+                            <p>Tu pedido ha sido recibido y confirmado</p>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-item" data-status="preparing">
+                        <div class="timeline-icon">
+                            <i class="fas fa-utensils"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <h4>Preparando</h4>
+                            <p>Nuestros chefs están preparando tu pedido</p>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-item" data-status="ready">
+                        <div class="timeline-icon">
+                            <i class="fas fa-box"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <h4>Listo para Entrega</h4>
+                            <p>Tu pedido está listo y será enviado pronto</p>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-item" data-status="in_transit">
+                        <div class="timeline-icon">
+                            <i class="fas fa-motorcycle"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <h4>En Camino</h4>
+                            <p>Tu pedido está en camino a tu dirección</p>
+                            <div class="delivery-info">
+                                <p><strong>Repartidor:</strong> <span id="delivery-driver"></span></p>
+                                <p><strong>Teléfono:</strong> <span id="delivery-phone"></span></p>
+                                <p><strong>Tiempo estimado:</strong> <span id="estimated-time"></span></p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-item" data-status="delivered">
+                        <div class="timeline-icon">
+                            <i class="fas fa-home"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <h4>Entregado</h4>
+                            <p>Tu pedido ha sido entregado exitosamente</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tracking-map" id="tracking-map">
+                    <!-- Aquí se mostraría un mapa en tiempo real -->
+                    <div class="map-placeholder">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <p>Seguimiento en tiempo real disponible cuando el pedido esté en camino</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Sabor & Tradición</h3>
+                    <p>Sirviendo los mejores sabores desde 1985</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Síguenos</h3>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 Sabor & Tradición. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Progress bar para scroll -->
+    <div class="scroll-progress"></div>
+    
+    <!-- Botón scroll to top -->
+    <button class="scroll-to-top" onclick="scrollToTop()">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <!-- Scripts Optimizados -->
+    <script src="js/app.js"></script>
+    
+    <script>
+        // JavaScript inline simplificado
+        document.addEventListener('DOMContentLoaded', function() {
+            // Eliminar FOUC inmediatamente
+            document.body.classList.remove('loading-skeleton');
+            document.body.classList.add('no-fouc');
+        });
+    </script>
+    
+    <!-- Scripts Optimizados -->
+    <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+/* Placeholder para crear las imágenes de comida */
+/* Las imágenes se pueden obtener de sitios como Unsplash o usar estas URLs de ejemplo */
+
+// URLs de imágenes de comida (reemplazar con imágenes locales para mejor rendimiento)
+const FOOD_IMAGES = {
+    'taco-pastor': 'https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=400&h=300&fit=crop',
+    'guacamole': 'https://images.unsplash.com/photo-1553456558-aff63285bdd1?w=400&h=300&fit=crop',
+    'horchata': 'https://images.unsplash.com/photo-1544145945-f90425340c7e?w=400&h=300&fit=crop',
+    'flan': 'https://images.unsplash.com/photo-1488477181946-6428a0291777?w=400&h=300&fit=crop',
+    'quesadilla': 'https://images.unsplash.com/photo-1618040996337-56904b7850b9?w=400&h=300&fit=crop',
+    'enchiladas': 'https://images.unsplash.com/photo-1599974579688-8dbdd335c77f?w=400&h=300&fit=crop',
+    'pozole': 'https://images.unsplash.com/photo-1604152135912-04a022e23696?w=400&h=300&fit=crop',
+    'churros': 'https://images.unsplash.com/photo-1541745537411-b8046dc6d66c?w=400&h=300&fit=crop',
+    'agua-jamaica': 'https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=400&h=300&fit=crop',
+    'michelada': 'https://images.unsplash.com/photo-1594736797933-d0401ba4d7c5?w=400&h=300&fit=crop'
+};
+
+/* Para usar imágenes locales, crear carpeta assets/images/food/ con estos archivos:
+- taco-pastor.jpg
+- guacamole.jpg  
+- horchata.jpg
+- flan.jpg
+- quesadilla.jpg
+- enchiladas.jpg
+- pozole.jpg
+- churros.jpg
+- agua-jamaica.jpg
+- michelada.jpg
+*/
